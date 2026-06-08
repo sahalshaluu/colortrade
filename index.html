@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Number Match Tracker</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    max-width: 800px;
+    margin: 20px auto;
+    padding: 20px;
+}
+
+.container{
+    border:1px solid #ddd;
+    padding:20px;
+    border-radius:10px;
+}
+
+input,select,button{
+    padding:10px;
+    margin:5px;
+}
+
+button{
+    cursor:pointer;
+}
+
+.match{
+    color:green;
+    font-weight:bold;
+}
+
+.history-item{
+    padding:8px;
+    border-bottom:1px solid #eee;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h2>Number Match Tracker</h2>
+
+<input
+type="text"
+id="currentNumber"
+maxlength="3"
+placeholder="Enter Number (001-999)">
+
+<select id="size">
+    <option value="big">Big</option>
+    <option value="small">Small</option>
+</select>
+
+<input
+type="number"
+id="digit"
+min="0"
+max="10"
+placeholder="Enter 0-10">
+
+<button onclick="saveEntry()">
+Submit
+</button>
+
+<div id="message"></div>
+
+<hr>
+
+<h3>History</h3>
+<div id="history"></div>
+
+</div>
+
+<script>
+
+function loadHistory(){
+
+    const history =
+    JSON.parse(
+        localStorage.getItem("history")
+    ) || [];
+
+    let html = "";
+
+    history.forEach(item => {
+
+        html += `
+        <div class="history-item">
+            ${item.number}
+            -
+            ${item.size}
+            -
+            ${item.value}
+
+            ${item.matched
+            ? '<span class="match"> MATCHED</span>'
+            : ''}
+        </div>
+        `;
+    });
+
+    document.getElementById("history")
+    .innerHTML = html;
+}
+
+function saveEntry(){
+
+    const number =
+    document.getElementById("currentNumber")
+    .value
+    .trim();
+
+    const size =
+    document.getElementById("size").value;
+
+    const value =
+    document.getElementById("digit").value;
+
+    if(number === ""){
+        alert("Enter Number");
+        return;
+    }
+
+    if(value === ""){
+        alert("Enter Value");
+        return;
+    }
+
+    let history =
+    JSON.parse(
+        localStorage.getItem("history")
+    ) || [];
+
+    const matched =
+    history.some(item =>
+        item.number === number &&
+        item.size === size &&
+        String(item.value) === String(value)
+    );
+
+    history.push({
+        number,
+        size,
+        value,
+        matched
+    });
+
+    localStorage.setItem(
+        "history",
+        JSON.stringify(history)
+    );
+
+    document.getElementById("message")
+    .innerHTML =
+    matched
+    ? '<p class="match">MATCHED!</p>'
+    : '<p>Saved Successfully</p>';
+
+    document.getElementById("currentNumber").value = "";
+    document.getElementById("digit").value = "";
+
+    loadHistory();
+}
+
+loadHistory();
+
+</script>
+
+</body>
+</html>
